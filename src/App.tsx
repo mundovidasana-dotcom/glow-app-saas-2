@@ -23,7 +23,7 @@ import {
   Heart, CheckCircle2, Trash2, Users, FileText, Lock, Unlock, Menu, X, ArrowLeft, Shield,
   Trophy, Activity
 } from 'lucide-react';
-
+import { supabase } from './supabase';
 export default function App() {
   // Navigation states
   const [currentTab, setCurrentTab] = useState<'home' | 'challenge' | 'tracker' | 'search' | 'shopping' | 'community' | 'profile' | 'admin' | 'share'>('home');
@@ -133,9 +133,9 @@ export default function App() {
     );
   };
 
-  const handleUpdateUserProfile = (newProfile: UserProfile) => {
-    setUserProfile(newProfile);
-  };
+ const handleUpdateUserProfile = (newProfile: UserProfile) => {
+  setUserProfile(newProfile);
+};
 
   const handleAddPoints = (pointsToAdd: number) => {
     setUserProfile((prev) => {

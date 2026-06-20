@@ -11,7 +11,7 @@ import {
   Check
 } from 'lucide-react';
 import { UserProfile } from '../types';
-
+import { supabase } from '../supabase';
 interface OnboardingViewProps {
   onComplete: (userProfilePatch: Partial<UserProfile>) => void;
   onSkip: () => void;
@@ -114,9 +114,29 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete, onSk
       }
     });
   };
+const saveLead = async () => {
+  const { error } = await supabase
+    .from('onboarding_leads')
+    .insert([
+      {
+        name: name.trim(),
+        lastname: lastName.trim(),
+        email: email.trim(),
+        phone: `${countryCode} ${phone.trim()}`,
+        frequency: frequency,
+        conditions: selectedConditions.join(', '),
+        goal: goal
+      }
+    ]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  if (error) {
+    console.error('Error guardando lead:', error);
+  } else {
+    console.log('Lead guardado correctamente');
+  }
+};
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();await saveLead();
     if (!name.trim() || !lastName.trim() || !email.trim() || !phone.trim()) {
       return;
     }
