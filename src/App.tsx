@@ -156,6 +156,15 @@ useEffect(() => {
 
   getCurrentUser();
 }, []);
+useEffect(() => {
+  const checkSession = async () => {
+    const { data } = await supabase.auth.getSession();
+
+    console.log('SESSION:', data.session);
+  };
+
+  checkSession();
+}, []);
   // Actions
   const handleToggleSaveRecipe = (recipeId: string) => {
     setSavedRecipeIds((prev) =>

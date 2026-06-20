@@ -116,10 +116,14 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete, onSk
     });
   };
 const saveLead = async () => {
-  const { data: authData, error: authError } = await supabase.auth.signUp({
-  email: email.trim(),
-  password: password,
-});
+ const { data: authData, error: authError } =
+  await supabase.auth.signUp({
+    email: email.trim(),
+    password: password,
+    options: {
+      emailRedirectTo: 'https://glow-app-saas-2.vercel.app'
+    }
+  });
 
 if (authError) {
   console.error('Error creando usuario:', authError);
