@@ -68,6 +68,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete, onSk
   const [name, setName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [countryCode, setCountryCode] = useState('+57');
   const [agreedTerms, setAgreedTerms] = useState(true);
@@ -115,6 +116,15 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete, onSk
     });
   };
 const saveLead = async () => {
+  const { data: authData, error: authError } = await supabase.auth.signUp({
+  email: email.trim(),
+  password: password,
+});
+
+if (authError) {
+  console.error('Error creando usuario:', authError);
+  return;
+}
   const { error } = await supabase
     .from('onboarding_leads')
     .insert([
@@ -132,8 +142,30 @@ const saveLead = async () => {
   if (error) {
     console.error('Error guardando lead:', error);
   } else {
-    console.log('Lead guardado correctamente');
+  console.log('Lead guardado correctamente');
+  console.log('AUTH DATA:', authData);
+
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .insert([
+      {
+        name: name.trim(),
+        lastname: lastName.trim(),
+        email: email.trim(),
+        phone: `${countryCode} ${phone.trim()}`,
+        country: 'Colombia',
+        points: 150,
+        tier: 'Brote Activo',
+        subscription_active: true
+      }
+    ]);
+
+  if (profileError) {
+    console.error('Error guardando profile:', profileError);
+  } else {
+    console.log('Profile guardado correctamente');
   }
+}
 };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();await saveLead();
@@ -422,7 +454,20 @@ const saveLead = async () => {
                   />
                 </div>
               </div>
+<div>
+  <label className="block text-sm font-medium mb-2">
+    Contraseña
+  </label>
 
+  <input
+    type="password"
+    required
+    placeholder="Mínimo 6 caracteres"
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    className="w-full bg-[#FDFBF9] border border-[#CDBEAF] rounded-xl px-4 py-3"
+  />
+</div>
               {/* Número de Celular with country code */}
               <div className="space-y-1.5">
                 <label htmlFor="phone-input" className="text-[11px] font-bold text-brand-dark uppercase tracking-wider block">

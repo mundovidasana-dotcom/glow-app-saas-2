@@ -38,7 +38,14 @@ export default function App() {
     const saved = localStorage.getItem('glow_user_role');
     return (saved as 'user' | 'admin') || 'user';
   });
+const handleLogout = async () => {
+  await supabase.auth.signOut();
 
+  localStorage.removeItem('glow_profile');
+  localStorage.removeItem('glow_onboarding_completed');
+
+  window.location.reload();
+};
   // DB and Profile states
   const [recipes, setRecipes] = useState<Recipe[]>(() => {
     const saved = localStorage.getItem('glow_recipes');
@@ -123,7 +130,32 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('glow_submissions', JSON.stringify(submissions));
   }, [submissions]);
+useEffect(() => {
+  const testConnection = async () => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*');
 
+    console.log('PROFILES:', data);
+
+    if (error) {
+      console.error('ERROR SUPABASE:', error);
+    }
+  };
+
+  testConnection();
+}, []);
+useEffect(() => {
+  const getCurrentUser = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    console.log('USUARIO LOGUEADO:', user);
+  };
+
+  getCurrentUser();
+}, []);
   // Actions
   const handleToggleSaveRecipe = (recipeId: string) => {
     setSavedRecipeIds((prev) =>
@@ -133,8 +165,27 @@ export default function App() {
     );
   };
 
- const handleUpdateUserProfile = (newProfile: UserProfile) => {
+const handleUpdateUserProfile = async (newProfile: UserProfile) => {
   setUserProfile(newProfile);
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      name: newProfile.name,
+      lastname: newProfile.lastName,
+      email: newProfile.email,
+      phone: newProfile.phone,
+      points: newProfile.points,
+      tier: newProfile.tier,
+      country: newProfile.country
+    })
+    .eq('name', userProfile.name);
+
+  if (error) {
+    console.error('Error actualizando profile:', error);
+  } else {
+    console.log('Profile actualizado correctamente');
+  }
 };
 
   const handleAddPoints = (pointsToAdd: number) => {
@@ -347,13 +398,16 @@ export default function App() {
   if (!onboardingCompleted) {
     return (
       <OnboardingView 
-        onComplete={(newPatch) => {
-          setUserProfile(prev => ({
-            ...prev,
-            ...newPatch
-          }));
-          setOnboardingCompleted(true);
-        }}
+        onComplete={async (newPatch) => {
+  const updatedProfile = {
+    ...userProfile,
+    ...newPatch
+  };
+
+  await handleUpdateUserProfile(updatedProfile);
+
+  setOnboardingCompleted(true);
+}}
         onSkip={() => setOnboardingCompleted(true)}
       />
     );
@@ -382,6 +436,12 @@ export default function App() {
               <span className="text-[9px] text-[#8F9E62] font-semibold flex items-center gap-0.5">
                 • Suscripción Activa
               </span>
+              <button
+  onClick={handleLogout}
+  className="mt-2 text-[10px] text-red-500 underline"
+>
+  Cerrar sesión
+</button>
             </div>
           </div>
 
