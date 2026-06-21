@@ -161,6 +161,10 @@ useEffect(() => {
     const { data } = await supabase.auth.getSession();
 
     console.log('SESSION:', data.session);
+
+    if (data.session) {
+      setOnboardingCompleted(true);
+    }
   };
 
   checkSession();
